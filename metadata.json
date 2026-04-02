@@ -1,0 +1,5 @@
+{
+  "name": "GraphingPro",
+  "description": "A high-performance mathematical graphing application featuring dynamic function evaluation, log-log and semi-log plots, and interactive coordinate tracking.",
+  "requestFramePermissions": []
+}
