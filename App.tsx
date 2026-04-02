@@ -3,7 +3,7 @@ import {
   LineChart, Crosshair, Download, Plus, Trash2, Eye, EyeOff, 
   ChevronRight, ChevronDown, ChevronLeft, Grid, Layers, 
   RefreshCcw, Type, Activity, MapPin, Beaker, 
-  Type as FontIcon, Palette, FileText
+  Palette, FileText
 } from 'lucide-react';
 import { GraphType, AxisRange, GraphFunction, GridSettings, GraphSettings, PredictionPoint } from './types';
 import { evaluateFunction, findXFromY, findYFromX, calculatePolynomialRegression, interpolateX, interpolateY, createMonotoneSpline } from './services/mathService';
@@ -303,7 +303,7 @@ const App: React.FC = () => {
         { 
           ...currentPredictedPoint, 
           id, 
-          label: `P: (${currentPredictedPoint.x.toFixed(3)}, ${currentPredictedPoint.y.toFixed(3)})`,
+          label: `P: (${currentPredictedPoint.x}, ${currentPredictedPoint.y})`,
           color: graphSettings.predictedPointColor,
           size: graphSettings.markerSize
         }
@@ -319,7 +319,7 @@ const App: React.FC = () => {
         { 
           ...sieveResult, 
           id, 
-          label: `D${sieveResult.y}: ${sieveResult.x.toFixed(4)}`,
+          label: `D${sieveResult.y}: ${sieveResult.x}`,
           color: graphSettings.sieveMarkerColor,
           size: graphSettings.sieveMarkerSize
         }
@@ -445,12 +445,12 @@ const App: React.FC = () => {
                   <div className="flex items-center gap-2 bg-white/10 rounded-2xl p-2.5 backdrop-blur-sm border border-white/10">
                     <span className="text-[10px] font-black w-4 text-indigo-200">X</span>
                     <input type="number" step="any" value={predictX} onChange={e => { setPredictX(e.target.value); setPredictY(''); setSieveY(''); }} className="flex-1 bg-transparent text-xs font-bold focus:outline-none placeholder:text-white/40" placeholder="Input X" />
-                    <span className="text-xs font-black bg-white text-indigo-600 px-3 py-1.5 rounded-xl min-w-[60px] text-center shadow-lg">{currentPredictedPoint ? currentPredictedPoint.y.toFixed(3) : '--'}</span>
+                    <span className="text-xs font-black bg-white text-indigo-600 px-3 py-1.5 rounded-xl min-w-[60px] text-center shadow-lg">{currentPredictedPoint ? currentPredictedPoint.y : '--'}</span>
                   </div>
                   <div className="flex items-center gap-2 bg-white/10 rounded-2xl p-2.5 backdrop-blur-sm border border-white/10">
                     <span className="text-[10px] font-black w-4 text-indigo-200">Y</span>
                     <input type="number" step="any" value={predictY} onChange={e => { setPredictY(e.target.value); setPredictX(''); setSieveY(''); }} className="flex-1 bg-transparent text-xs font-bold focus:outline-none placeholder:text-white/40" placeholder="Input Y" />
-                    <span className="text-xs font-black bg-white text-indigo-600 px-3 py-1.5 rounded-xl min-w-[60px] text-center shadow-lg">{currentPredictedPoint ? currentPredictedPoint.x.toFixed(3) : '--'}</span>
+                    <span className="text-xs font-black bg-white text-indigo-600 px-3 py-1.5 rounded-xl min-w-[60px] text-center shadow-lg">{currentPredictedPoint ? currentPredictedPoint.x : '--'}</span>
                   </div>
                 </div>
                 <div className="space-y-3 pt-2 border-t border-white/10">
@@ -481,7 +481,7 @@ const App: React.FC = () => {
                     <input type="number" step="any" value={sieveY} onChange={e => { setSieveY(e.target.value); setPredictX(''); setPredictY(''); }} className="flex-1 bg-transparent text-xs font-bold focus:outline-none placeholder:text-white/40" placeholder="e.g. 10, 30, 60" />
                     <div className="flex flex-col items-center">
                       <span className="text-[7px] font-black uppercase text-emerald-200">Diameter (X)</span>
-                      <span className="text-xs font-black bg-white text-emerald-600 px-3 py-1.5 rounded-xl min-w-[60px] text-center shadow-lg">{sieveResult ? sieveResult.x.toFixed(4) : '--'}</span>
+                      <span className="text-xs font-black bg-white text-emerald-600 px-3 py-1.5 rounded-xl min-w-[60px] text-center shadow-lg">{sieveResult ? sieveResult.x : '--'}</span>
                     </div>
                   </div>
                 </div>
@@ -550,7 +550,7 @@ const App: React.FC = () => {
                 <div className="space-y-3 pt-2 border-t border-slate-50">
                   <div className="flex items-center justify-between">
                     <div className="flex items-center gap-2">
-                      <FontIcon className="w-4 h-4 text-slate-400" />
+                      <Type className="w-4 h-4 text-slate-400" />
                       <span className="text-[10px] font-black text-slate-400 uppercase tracking-wider">Label Text Size</span>
                     </div>
                     <span className="text-[11px] font-bold text-slate-400">{graphSettings.labelSize}px</span>
@@ -665,9 +665,9 @@ const App: React.FC = () => {
             </div>
             {hoverCoords && (
               <div className="bg-slate-900 text-white px-3 py-1.5 rounded-lg flex gap-3 shadow-lg animate-in slide-in-from-top-1">
-                <div className="flex flex-col"><span className="text-[7px] text-slate-500 font-black uppercase tracking-widest">X</span><span className="text-[10px] font-mono font-black text-emerald-400">{hoverCoords.x.toFixed(4)}</span></div>
+                <div className="flex flex-col"><span className="text-[7px] text-slate-500 font-black uppercase tracking-widest">X</span><span className="text-[10px] font-mono font-black text-emerald-400">{hoverCoords.x}</span></div>
                 <div className="w-px h-4 bg-white/10 my-auto"></div>
-                <div className="flex flex-col"><span className="text-[7px] text-slate-500 font-black uppercase tracking-widest">Y</span><span className="text-[10px] font-mono font-black text-emerald-400">{hoverCoords.y.toFixed(4)}</span></div>
+                <div className="flex flex-col"><span className="text-[7px] text-slate-500 font-black uppercase tracking-widest">Y</span><span className="text-[10px] font-mono font-black text-emerald-400">{hoverCoords.y}</span></div>
               </div>
             )}
           </div>

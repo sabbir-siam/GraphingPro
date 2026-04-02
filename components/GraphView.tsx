@@ -60,7 +60,8 @@ const GraphView = forwardRef<GraphViewHandle, GraphViewProps>(({
   }));
 
   useEffect(() => {
-    if (!plotRef.current) return;
+    const currentPlotRef = plotRef.current;
+    if (!currentPlotRef || typeof Plotly === 'undefined') return;
 
     const traces: any[] = [];
     const annotations: any[] = [];
@@ -107,7 +108,7 @@ const GraphView = forwardRef<GraphViewHandle, GraphViewProps>(({
         traces.push({
           x: data.x,
           y: data.y,
-          text: (f.showPoints) ? data.x.map((x, i) => `(${x.toFixed(2)}, ${data.y[i].toFixed(2)})`) : [],
+          text: (f.showPoints) ? data.x.map((x, i) => `(${x}, ${data.y[i]})`) : [],
           mode: 'markers+text',
           textposition: 'top center',
           marker: { 
@@ -158,7 +159,7 @@ const GraphView = forwardRef<GraphViewHandle, GraphViewProps>(({
         allMarkers.push({
             id: 'temp-current',
             ...currentPrediction,
-            label: currentPrediction.isSieve ? `D${currentPrediction.y} = ${currentPrediction.x.toFixed(4)}` : `(${currentPrediction.x.toFixed(3)}, ${currentPrediction.y.toFixed(3)})`,
+            label: currentPrediction.isSieve ? `D${currentPrediction.y} = ${currentPrediction.x}` : `(${currentPrediction.x}, ${currentPrediction.y})`,
             color: currentPrediction.isSieve ? graphSettings.sieveMarkerColor : graphSettings.predictedPointColor,
             size: currentPrediction.isSieve ? graphSettings.sieveMarkerSize : graphSettings.markerSize
         });
@@ -276,20 +277,27 @@ const GraphView = forwardRef<GraphViewHandle, GraphViewProps>(({
       plot_bgcolor: 'white',
     };
 
-    Plotly.newPlot(plotRef.current, traces, layout, { 
+    Plotly.react(currentPlotRef, traces, layout, { 
       responsive: true, 
       displayModeBar: false,
       scrollZoom: true
     });
 
-    const plotElement = plotRef.current as any;
-    plotElement.on('plotly_hover', (data: any) => {
+    const plotElement = currentPlotRef as any;
+    const hoverHandler = (data: any) => {
       if (data.points && data.points[0] && onHover) {
         onHover(data.points[0].x, data.points[0].y);
       }
-    });
+    };
 
-    return () => Plotly.purge(plotRef.current);
+    plotElement.on('plotly_hover', hoverHandler);
+
+    return () => {
+      if (currentPlotRef && typeof Plotly !== 'undefined') {
+        plotElement.removeListener('plotly_hover', hoverHandler);
+        Plotly.purge(currentPlotRef);
+      }
+    };
   }, [functions, dataSets, xRange, yRange, graphType, gridSettings, graphSettings, predictionPoints, currentPrediction, onHover]);
 
   return (

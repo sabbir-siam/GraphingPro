@@ -92,11 +92,11 @@ export const calculatePolynomialRegression = (x: number[], y: number[], degree: 
     
     let part = "";
     if (i === 0) {
-      part = coeff.toFixed(4);
+      part = coeff.toPrecision(6);
     } else if (i === 1) {
-      part = `${coeff.toFixed(4)}${xLabel}`;
+      part = `${coeff.toPrecision(6)}${xLabel}`;
     } else {
-      part = `${coeff.toFixed(4)}${xLabel}^${i}`;
+      part = `${coeff.toPrecision(6)}${xLabel}^${i}`;
     }
     
     if (eqParts.length > 0 && coeff >= 0) {
