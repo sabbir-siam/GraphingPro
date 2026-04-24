@@ -57,11 +57,20 @@ const solveLinearSystem = (A: number[][], B: number[]): number[] | null => {
 };
 
 export const calculatePolynomialRegression = (x: number[], y: number[], degree: number, useLogX: boolean = false) => {
-  const n = x.length;
+  let fitX = [...x];
+  let fitY = [...y];
+
+  if (useLogX) {
+    const validIndices = x.map((val, i) => val > 0 ? i : -1).filter(i => i !== -1);
+    fitX = validIndices.map(i => x[i]);
+    fitY = validIndices.map(i => y[i]);
+  }
+
+  const n = fitX.length;
   const m = degree + 1;
   if (n < m) return null;
 
-  const xPrime = useLogX ? x.map(val => Math.log10(val)) : [...x];
+  const xPrime = useLogX ? fitX.map(val => Math.log10(val)) : [...fitX];
   
   const A: number[][] = Array.from({ length: m }, () => new Array(m).fill(0));
   const B: number[] = new Array(m).fill(0);
@@ -76,7 +85,7 @@ export const calculatePolynomialRegression = (x: number[], y: number[], degree: 
     }
     let sumY = 0;
     for (let k = 0; k < n; k++) {
-      sumY += y[k] * Math.pow(xPrime[k], i);
+      sumY += fitY[k] * Math.pow(xPrime[k], i);
     }
     B[i] = sumY;
   }
@@ -127,12 +136,27 @@ export const calculatePolynomialRegression = (x: number[], y: number[], degree: 
  * monotonicity matches the data points in the plot space.
  */
 export const createMonotoneSpline = (x: number[], y: number[], isLogX: boolean = false, isLogY: boolean = false) => {
-  const n = x.length;
+  let fitX = [...x];
+  let fitY = [...y];
+
+  if (isLogX || isLogY) {
+    const validIndices = x.map((vx, i) => {
+      const vy = y[i];
+      const xValid = !isLogX || vx > 0;
+      const yValid = !isLogY || vy > 0;
+      return (xValid && yValid) ? i : -1;
+    }).filter(i => i !== -1);
+    
+    fitX = validIndices.map(i => x[i]);
+    fitY = validIndices.map(i => y[i]);
+  }
+
+  const n = fitX.length;
   if (n < 2) return null;
 
   // Work in plot space coordinates
-  const px = isLogX ? x.map(v => Math.log10(v)) : [...x];
-  const py = isLogY ? y.map(v => Math.log10(v)) : [...y];
+  const px = isLogX ? fitX.map(v => Math.log10(v)) : [...fitX];
+  const py = isLogY ? fitY.map(v => Math.log10(v)) : [...fitY];
 
   const dx = new Array(n - 1);
   const dy = new Array(n - 1);

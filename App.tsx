@@ -220,8 +220,21 @@ const App: React.FC = () => {
         if (spline) {
           const sx: number[] = [];
           const sy: number[] = [];
-          const startX = xArr[0];
-          const endX = xArr[xArr.length - 1];
+          
+          let startX = xArr[0];
+          let endX = xArr[xArr.length - 1];
+          
+          if (isXLog) {
+            const firstPositive = xArr.find(v => v > 0);
+            const lastPositive = [...xArr].reverse().find(v => v > 0);
+            if (firstPositive !== undefined && lastPositive !== undefined) {
+              startX = firstPositive;
+              endX = lastPositive;
+            } else {
+              startX = 1e-12; // Fallback
+            }
+          }
+
           const splineSteps = 1000;
           for (let i = 0; i <= splineSteps; i++) {
             let x;
